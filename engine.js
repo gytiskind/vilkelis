@@ -65,11 +65,16 @@ export function piece(name, o = {}) {
   const m = new THREE.Mesh(g, paper(G.tex[d.t], { h: g.h, grain: o.grain, color: o.color })); m.castShadow = o.cast !== false; m.receiveShadow = o.recv !== false;
   if (m.castShadow) m.customDepthMaterial = depthMat(m.material.u); m.name = name; m.u = m.material.u; return m;
 }
+export function merge(ms, parent) {
+  parent.updateWorldMatrix(true, false); const inv = parent.matrixWorld.clone().invert(), A = {}; for (const m of ms) { m.updateWorldMatrix(true, false); const g = m.geometry.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld)); for (const n of ['position', 'normal', 'uv', 'uv1']) (A[n] ||= []).push(...g.attributes[n].array); g.dispose(); m.removeFromParent(); }
+  const g = new THREE.BufferGeometry(); for (const n in A) g.setAttribute(n, new THREE.Float32BufferAttribute(A[n], n.startsWith('uv') ? 2 : 3)); const o = new THREE.Mesh(g, ms[0].material); o.castShadow = ms[0].castShadow; o.receiveShadow = ms[0].receiveShadow; o.name = 'merged'; parent.add(o); return o;
+}
 export const joint = (n, sx, sy) => { const d = PIECES[n]; return [(sx - d.off[0]) / d.px, d.h - (sy - d.off[1]) / d.px]; };
 
 export class Spring {
   constructor(v = 0, k = 70, c = 7) { this.x = this.t = v; this.v = 0; this.k = k; this.c = calm ? 2 * Math.sqrt(k) : c; }
   step(dt) { const n = Math.ceil(dt / .009), h = dt / n; for (let i = 0; i < n; i++) { this.v += ((this.t - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; }
+  follow(dt) { const x0 = this.x; this.x += (this.t - this.x) * (1 - Math.exp(-dt / .012)); const v = dt ? (this.x - x0) / dt : 0; this.v += (v - this.v) * (1 - Math.exp(-dt / .05)); return this.x; }
   set(v) { this.x = this.t = v; this.v = 0; }
 }
 export class Flap {

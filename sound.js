@@ -1,6 +1,6 @@
 let ctx, master, music, muted = false; const raw = {}, buf = {}, loops = {};
 try { muted = localStorage.getItem('muted') === '1'; } catch { }
-const LV = { 'm-day': .16, 'm-dream': .22, 'm-building': .2, day: .3, night: .3, fire: .0, wolf: .95, pack: .85, unfold: .5, turn: .55, thud: .7, ratchet: .0, splash: .45, pop1: .4, pop2: .4, pop3: .4, chime1: .2, chime2: .2, chime3: .2, chime4: .2 };
+const LV = { 'm-day': .16, 'm-dream': .22, 'm-building': .2, day: .3, night: .3, fire: .0, wolf: .95, pack: .85, unfold: .5, turn: .55, thud: .7, ratchet: .0, star: .8, straw: .35, knock: .8, splash: .45, pop1: .4, pop2: .4, pop3: .4, chime1: .2, chime2: .2, chime3: .2, chime4: .2 };
 export const has = n => { if (ctx) get(n); return !ctx || !!buf[n]; };
 export const load = names => Promise.all(names.map(n => raw[n] ||= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { delete raw[n]; return null; })));
 const dec = {}, get = n => dec[n] ||= (async () => { load([n]); const a = await raw[n]; if (a) try { return buf[n] = await ctx.decodeAudioData(a.slice(0)); } catch { } setTimeout(() => delete dec[n], 1500); return null; })();
