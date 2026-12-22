@@ -1,4 +1,4 @@
-import { THREE, G, PIECES, piece, Spring, Hang, Flap, sheetGeo, paper, halo, glowDisc, dotTex, ss, mix, calm, texture } from './engine.js';
+import { THREE, G, PIECES, piece, Spring, Hang, Flap, sheetGeo, paper, halo, glowDisc, dotTex, ss, mix, calm, still, texture } from './engine.js';
 export const W = { flaps: [], hangs: [], wide: null, theta: 0 };
 const C = h => new THREE.Color(h), mix3 = (o, a, b, c, x, y, z) => o.setRGB(a.r * x + b.r * y + c.r * z, a.g * x + b.g * y + c.g * z, a.b * x + b.b * y + c.b * z);
 
@@ -13,13 +13,16 @@ export function initWorld(canvas) {
 }
 export function shadowBox(w, h, d = 60) { const c = W.key.shadow.camera; c.left = -w; c.right = w; c.top = h; c.bottom = -h * .55; c.near = 1; c.far = d; c.updateProjectionMatrix(); }
 
+export const soon = n => texture(n).then(() => W.r.initTexture(G.tex[n])).catch(() => { });
+
 const cam = W.camS = Object.fromEntries('tx ty tz el az w h fov'.split(' ').map(k => [k, new Spring(k === 'fov' ? 30 : 0, 5.2, 4.4)])); export const lean = W.lean = { x: 0, y: 0, sx: 0, sy: 0 }; W.shake = 0; W.capPx = 120;
-export function shot(o, snap, speed = 1) { if ('w' in o && !('fov' in o)) o = { ...o, fov: 30 }; for (const k in o) { const s = cam[k]; if (!s) continue; s.k = 5.2 * speed * speed; s.c = 4.5 * speed; snap ? s.set(o[k]) : s.t = o[k]; } }
+export function shot(o, snap, speed = 1) { if ('w' in o && !('fov' in o)) o = { ...o, fov: 30 }; for (const k in o) { const s = cam[k]; if (!s) continue; s.k = 5.2 * speed * speed; s.c = 4.5 * speed; s.q = undefined; snap ? s.set(o[k]) : s.t = o[k]; } }
+export function glide(o, snap, speed) { if (!still) { W.moves = (W.moves || 0) + !snap; return shot(o, snap, speed); } const v = Math.min(Math.max(speed ?? .8, .75), .9), now = Object.keys(cam).map(k => [cam[k], cam[k].t, cam[k].q ?? cam[k].t, k in o || (k === 'fov' && 'w' in o)]); shot(o, snap, v); if (snap) return; let far = 0; for (const [s, t, goal, asked] of now) { s.m = 3 * v; if (!asked) { s.q = goal; continue; } if (s.t !== goal) far = 1; s.q = s.t; s.t = t; } W.moves = (W.moves || 0) + far; }
 export function resize() {
   const w = innerWidth, h = innerHeight; W.vw = w; W.vh = h; W.wide ??= w / h > 1; /* the book is laid out once, for a tall or a wide page */ W.capPx = h < 500 ? 78 : w < 900 ? 132 : 128; W.pr = Math.min(devicePixelRatio || 1, W.maxPr || 2); W.r.setPixelRatio(W.pr); W.r.setSize(w, h, false); W.cam.aspect = w / h; W.cam.updateProjectionMatrix();
 }
 export function camStep(dt, T) {
-  for (const k in cam) cam[k].step(dt); const L = lean, f = 1 - Math.exp(-dt * 3.2); L.sx += (L.x - L.sx) * f; L.sy += (L.y - L.sy) * f;
+  for (const k in cam) { const s = cam[k]; if (s.q !== undefined) s.t += (s.q - s.t) * (1 - Math.exp(-dt * s.m)); s.step(dt); } const L = lean, f = 1 - Math.exp(-dt * 3.2); L.sx += (L.x - L.sx) * f; L.sy += (L.y - L.sy) * f;
   const c = W.cam; if (Math.abs(c.fov - cam.fov.x) > .01) { c.fov = cam.fov.x; c.updateProjectionMatrix(); } const tv = Math.tan(c.fov * Math.PI / 360), cap = W.capPx, vis = Math.max(.4, (W.vh - cap) / W.vh), dist = Math.max(cam.w.x / (2 * tv * c.aspect), cam.h.x / (2 * tv * vis));
   const q = calm ? .25 : 1, idle = calm ? 0 : Math.sin(T * .23) * .02, az = cam.az.x - L.sx * .2 * q + idle, el = Math.max(.06, cam.el.x + L.sy * .1 * q + (calm ? 0 : Math.sin(T * .31) * .008)); W.shake *= Math.exp(-dt * 2.6); const sh = calm ? 0 : W.shake;
   c.position.set(cam.tx.x + Math.sin(az) * Math.cos(el) * dist + Math.sin(T * 71) * sh * .05, cam.ty.x + Math.sin(el) * dist + Math.sin(T * 83) * sh * .05, cam.tz.x + Math.cos(az) * Math.cos(el) * dist); c.lookAt(cam.tx.x, cam.ty.x, cam.tz.x);

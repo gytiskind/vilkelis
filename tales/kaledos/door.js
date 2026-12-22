@@ -1,0 +1,2 @@
+export default { id: 'kaledos', on: [12, 25], mood: 'feast', lights: [[-.52, .95, '#ff6a4a'], [.46, .9, '#ffd34f'], [-.2, 1.65, '#6fd0ff'], [.34, 2.05, '#ff8ac0'], [-.08, 2.65, '#ffd34f']], star: [.0, 3.35], art: 'xmas-tree', size: .62, spot: [17, 2.35], sign: 'sign-kaledos', foot: 0, rs: 3.43, ink: '#a8332a', words: 'Kalėdos: kelionė aplink pasaulį', hint: 'Paliesk eglutę. Čia Kalėdos!',
+  open: () => import('./tale.js') };

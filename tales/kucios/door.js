@@ -1,0 +1,2 @@
+export default { id: 'kucios', on: [12, 24], mood: 'feast', home: { win: [[-.527, .449, .34, .33], [.527, .449, .34, .33]], door: [-.16, .02], chim: [.54, 1.56] }, art: 'mini-kucios', size: 1.0, spot: [-21, 2.45], sign: 'sign-kucios', foot: 1, ink: '#35549b', hello: ['k02', 'Šiandien Kūčios! O kas jas sugalvojo?'], words: 'Kūčios: pirmoji žvaigždė ir šieno stiebelis', hint: 'Paliesk namelį. Čia Kūčios!',
+  open: () => import('./tale.js') };

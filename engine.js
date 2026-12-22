@@ -1,10 +1,11 @@
 import * as THREE from './vendor/three.module.min.js';
 import { PIECES, AT } from './data.js';
-export { THREE, PIECES };
+export { THREE, PIECES, AT };
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = calm || (q => q.has('film') && !q.has('lively'))(new URLSearchParams(location.search));
 export const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const mix = (a, b, t) => a + (b - a) * t;
-export const G = { edge: { value: 0 }, time: { value: 0 }, cook: { value: 0 }, sun: { value: new THREE.Vector3(0, 1, 0) }, tex: {} };
+export const G = { edge: { value: 0 }, time: { value: 0 }, cook: { value: 0 }, sun: { value: new THREE.Vector3(0, 1, 0) }, tex: {}, url: {} };
 const COOK = `uniform float uCook,uTime; uniform vec3 uSun; varying vec3 vWP;
 float cookie(vec3 p){ vec2 q=p.xz-uSun.xz/uSun.y*p.y; q=mat2(.9,-.44,.44,.9)*q; q.x+=sin(uTime*.13)*.35; vec2 d=.5-abs(fract(q/vec2(5.6,7.)+vec2(.18,.4))-.5); float b=smoothstep(.0,.075,d.x)*smoothstep(.0,.06,d.y), l=1.;
  for(int i=0;i<7;i++){ float k=float(i); vec2 c=vec2(-7.5+k*1.25+sin(uTime*.55+k*1.7)*.4,-7.+mod(k*2.3,3.6)+k*.45+cos(uTime*.43+k)*.3), r=q-c; float a=k*.9+sin(uTime*.6+k)*.25; r=mat2(cos(a),-sin(a),sin(a),cos(a))*r; l*=1.-.62*exp(-dot(r*vec2(1.,2.2),r*vec2(1.,2.2))*.9); }
@@ -14,7 +15,7 @@ float cookie(vec3 p){ vec2 q=p.xz-uSun.xz/uSun.y*p.y; q=mat2(.9,-.44,.44,.9)*q; 
 export async function texture(name, o = {}) {
   if (G.tex[name]) return G.tex[name];
   const p = G.tex[name] = (async () => {
-    const im = new Image(); im.src = `img/${name}.webp`; await im.decode().catch(() => new Promise((ok, no) => { if (im.complete) return im.naturalWidth ? ok() : no(new Error('no picture ' + name)); im.onload = ok; im.onerror = no; })); const t = new THREE.Texture(im);
+    const im = new Image(); im.src = G.url[name] || `img/${name}.webp`; await im.decode().catch(() => new Promise((ok, no) => { if (im.complete) return im.naturalWidth ? ok() : no(new Error('no picture ' + name)); im.onload = ok; im.onerror = no; })); const t = new THREE.Texture(im);
     if (!o.data) t.colorSpace = THREE.SRGBColorSpace;
     if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 4; t.needsUpdate = true; if (o.channel) t.channel = o.channel; return G.tex[name] = t;

@@ -1,0 +1,2 @@
+import { PIECES, AT, G } from './engine.js'; import * as S from './sound.js'; import { DUR, MOUTH } from './director.js';
+export function bring(url, d) { const u = p => new URL(p, url).href; Object.assign(PIECES, d.PIECES); Object.assign(AT, d.AT); Object.assign(DUR, d.DUR); Object.assign(MOUTH, d.MOUTH); for (const n of d.IMG) G.url[n] = u(`img/${n}.webp`); for (const n of d.AUDIO) S.URLS[n] = u(`audio/${n}.mp3`); }

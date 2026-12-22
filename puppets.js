@@ -1,27 +1,43 @@
 import { THREE, G, PIECES, piece, joint, Spring, Flap, sheetGeo, paper, halo, calm, ss } from './engine.js';
-import { W } from './world.js';
+import { W } from './world.js'; import { MOUTH } from './director.js';
 const at = (body, sx, sy, ax, ay) => { const [x, y] = joint(body, sx, sy); return [x - ax, y - ay]; };
 const base = n => { const d = PIECES[n]; let y = 9; for (let i = 1; i < d.p.length; i += 2) y = Math.min(y, d.p[i]); return [d.w / 2, y + .02]; };
 
+export class Mouth {
+  constructor(sheet, z, rig, par, ox, oy) {
+    const n = sheet.name, d = PIECES[n], U = (x, y) => [d.uv[0] + x / d.w * d.uv[2], d.uv[1] + y / d.h * d.uv[3]], P = rig.smile.map(q => new THREE.Vector2(...joint(n, ...q))); if (THREE.ShapeUtils.area(P) < 0) P.reverse();
+    const g = new THREE.BufferGeometry(), pos = [], nor = [], uv = [], uv1 = []; for (const f of THREE.ShapeUtils.triangulateShape(P, [])) for (const i of f) { const v = P[i]; pos.push(v.x - ox, v.y - oy, 0); nor.push(0, 0, 1); uv.push(...U(v.x + rig.patch[0] / d.px, v.y - rig.patch[1] / d.px)); uv1.push(v.x * .34, v.y * .34); }
+    for (const [k, a, c] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['uv1', uv1, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, c));
+    const m = paper(sheet.material.map, { h: 1, transparent: true }); m.u.uGlow = sheet.u.uGlow; this.fur = new THREE.Mesh(g, m); this.fur.receiveShadow = true; this.fur.position.z = z; par.add(this.fur);
+    const c = new THREE.CircleGeometry(1, 24), [x, y] = joint(n, ...rig.at), o = this.g = new THREE.Group(), t = this.tongue = new THREE.Mesh(c, new THREE.MeshLambertMaterial({ color: '#d9736b' })); o.position.set(x - ox, y - oy, z + .004); this.lip = new THREE.Mesh(c, new THREE.MeshLambertMaterial({ color: '#18203a' })); o.add(this.lip, t); par.add(o); this.w = rig.w / d.px; this.k = this.off = this.t = 0; this.D = 0; this.step(0, 0);
+  }
+  say(s, id, at) { this.D = s || 0; this.t = 0; this.env = MOUTH[id]; this.clock = at; }
+  step(dt, T, howl = 0) {
+    this.t = this.clock ? this.clock() : this.t + dt; const on = this.t >= 0 && this.t < this.D, e = !on ? 0 : this.env ? this.at(this.t) : Math.abs(Math.sin(T * 11) * Math.sin(T * 6.3)), a = on && this.env ? e : Math.max(howl, e); /* the real voice knows best */ this.k += (a - this.k) * (1 - Math.exp(-dt / .028)); const h = on || howl || this.k > .12 ? 1 : 0; this.off += Math.sign(h - this.off) * Math.min(Math.abs(h - this.off), dt / .1);
+    const f = this.off, k = Math.max(.14, this.k), rx = this.w * .5 * (.72 + .28 * k), ry = this.w * .36 * k; const g = Math.max(0, (f - .5) * 2); this.fur.visible = f > .01; this.g.visible = g > 0; /* first the smile goes, then the mouth comes; back the other way round */ this.fur.material.opacity = Math.min(1, f * 2); this.lip.scale.set(rx * g + 1e-4, ry * g + 1e-4, 1); this.lip.position.y = -ry * .45; this.tongue.visible = k > .42 && g > .9; this.tongue.scale.set(rx * .55, ry * .45, 1); this.tongue.position.set(0, -ry * .9, .002);
+  }
+  at(t) { const x = Math.max(0, t * 20 - .5), i = Math.floor(x), v = j => +(this.env[j] || 0) / 9; return v(i) + (v(i + 1) - v(i)) * (x - i); }
+}
+const PUP = { at: [534, 368], w: 81, smile: [[495, 351], [507, 353], [517, 357], [527, 360], [541, 363], [554, 363], [568, 362], [584, 360], [584, 381], [568, 385], [554, 387], [541, 386], [527, 383], [517, 380], [507, 376], [495, 371]], patch: [-81, 0] };
 export class Pup extends Flap {
   constructor(x, z, o = {}) {
     super('pup-body', x, z, { rows: 1, wind: 0, k: 58, ...o }); const [ax, ay] = base('pup-body'), J = (n, sx, sy, z, par, px, py) => { const g = new THREE.Group(), m = piece(n, { rows: 1, at: joint(n, sx, sy) }); g.add(m); const p = at('pup-body', sx, sy, ax, ay); g.position.set(p[0] - (px || 0), p[1] - (py || 0), z); par.add(g); g.m = m; return g; };
     const B = this.m, h = this.head = new THREE.Group(), hp = at('pup-body', 430, 408, ax, ay); h.position.set(...hp, .07); B.add(h); const hm = piece('pup-head', { rows: 1, at: joint('pup-head', 430, 408) }); hm.position.z = .05; h.add(hm);
     this.eL = J('pup-earL', 300, 250, 0, h, ...hp); this.eR = J('pup-earR', 490, 165, 0, h, ...hp); this.tail = J('pup-tail', 160, 670, -.055, B);
     const lid = new THREE.CircleGeometry(1, 20), lm = new THREE.MeshLambertMaterial({ color: '#b5b2a9' }); this.lids = [[418, 291, .085, .085], [555, 254, .07, .074]].map(([x, y, a, b]) => { const e = new THREE.Mesh(lid, lm), p = at('pup-body', x, y, ax, ay); e.position.set(p[0] - hp[0], p[1] - hp[1] + b, .108); e.s = [a, b]; const g = new THREE.Group(); g.add(e); h.add(e); return e; });
-    const mo = this.mouth = new THREE.Mesh(lid, new THREE.MeshBasicMaterial({ color: '#2a1f33' })), mp = at('pup-body', 536, 372, ax, ay); mo.position.set(mp[0] - hp[0], mp[1] - hp[1], .109); h.add(mo);
-    this.sH = new Spring(0, 60, 5); this.sL = new Spring(0, 140, 4.5); this.sR = new Spring(0, 140, 4.5); this.sT = new Spring(0, 50, 2.6); this.blink = 2; this.talk = 0;
+    this.mouth = new Mouth(hm, .1035, PUP, h, ...joint('pup-head', 430, 408));
+    this.sH = new Spring(0, 60, 5); this.sL = new Spring(0, 140, 4.5); this.sR = new Spring(0, 140, 4.5); this.sT = new Spring(0, 50, 2.6); this.blink = 2;
   }
   ears(f = 7) { this.sL.v += f; this.sR.v -= f * 1.1; }
   wag() { this.sT.v += 7; } hop() { this.jump = 1e-3; this.ears(5); this.wag(); }
   howl(t = 1.6) { this.howlT = t; }
+  talk(s, id, at) { if (!s) this.howlT = 0; this.mouth.say(s, id, at); }
   step(dt, T) {
-    this.m.u.uGlow.value = this.head.children[0].u.uGlow.value = .2 * W.night; super.step(dt, T); if (!this.g.visible) return; this.m.u.uBend.value = 0;
+    this.m.u.uGlow.value = this.head.children[0].u.uGlow.value = .2 * W.night; super.step(dt, T); this.mouth.step(dt, T, this.howlT ? .85 : 0); if (!this.g.visible) return; this.m.u.uBend.value = 0;
     if (this.jump) { this.jump += dt * 2.3; if (this.jump >= 1) this.jump = 0; } this.lo = (this.lo || 0) + ((this.low ? 1 : 0) - (this.lo || 0)) * (1 - Math.exp(-dt * 9)); this.m.position.y = (this.jump ? Math.sin(this.jump * Math.PI) * .55 : 0) - this.lo * 1.05; if (this.lo > .1 && !calm) { this.eL.rotation.z += 0; this.m.position.x = Math.sin(T * 38) * .012 * this.lo; } else this.m.position.x = 0;
     this.howlT = Math.max(0, (this.howlT || 0) - dt); this.sH.t = this.howlT ? .5 : (calm ? 0 : Math.sin(T * .9) * .025); this.head.rotation.z = this.sH.step(dt);
     this.eL.rotation.z = this.sL.step(dt) - this.sH.v * .03 + (calm ? 0 : Math.max(0, Math.sin(T * .77) - .97) * 6); this.eR.rotation.z = this.sR.step(dt) - this.sH.v * .03; this.tail.rotation.z = this.sT.step(dt) + (calm ? 0 : Math.sin(T * 2.1) * .06);
     this.blink -= dt; if (this.blink < 0) this.blink = 2 + (Math.sin(T * 9.1) + 1) * 1.7; const b = this.blink < .16 ? Math.sin(this.blink / .16 * Math.PI) : 0; for (const e of this.lids) { e.visible = b > .05; e.scale.set(e.s[0] * 1.08, e.s[1] * 2.1 * b * .5 + .001, 1); e.position.z = .108; }
-    const o = this.howlT ? .8 : this.talk > 0 ? Math.abs(Math.sin(T * 11) * Math.sin(T * 6.3)) : 0; this.talk -= dt; this.mouth.visible = o > .05; this.mouth.scale.set(.07, .02 + .075 * o, 1);
   }
 }
 export class Wolf {
