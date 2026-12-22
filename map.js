@@ -80,7 +80,7 @@ export async function toYear(first) {
   if (!year.yr.held) { A.k = 12; A.c = 5.4; A.t = goal; } year.yr.pup.hop(); S.play('chime2'); ui.hots(true); await wait(.9); hintYear(n);
 }
 const roll = t => { const a = .18, b = .42, v = 1 / (1 - a / 2 - b / 2); return t < a ? v * t * t / (2 * a) : t < 1 - b ? v * (t - a / 2) : 1 - v * (1 - t) * (1 - t) / (2 * b); };
-const hintYear = n => { const K = n.feast && year.yr.doors[n.feast.id]; year.yr.nTurn ? K && hint(c => { const [x, y] = toScreen(K.f.g, .1, .45, .2); return [x, y + Math.sin(c * 12.57) * 6]; }, W.wide ? 'Paliesk namelį. Čia Kūčios!' : '') : hint(c => { const e = ss(.12, .8, c), q = mix(.42, -.42, e), [x, y] = toScreen(year.yr.hub, Math.sin(q) * 3.9, .2, Math.cos(q) * 3.9); return [x, y]; }, W.wide ? 'Pasuk metų ratą!' : ''); };
+const hintYear = n => { const K = n.feast && year.yr.doors[n.feast.id]; year.yr.nTurn ? K && hint(c => { const [x, y] = toScreen(K.f.g, .1, .45, .2); return [x, y + Math.sin(c * 12.57) * 6]; }, W.wide ? n.feast.hint : '') : hint(c => { const e = ss(.12, .8, c), q = mix(.42, -.42, e), [x, y] = toScreen(year.yr.hub, Math.sin(q) * 3.9, .2, Math.cos(q) * 3.9); return [x, y]; }, W.wide ? 'Pasuk metų ratą!' : ''); };
 export async function toMap() {
   mp.theme = 'map'; mp.at = 'turning'; ui.hots(false); hint(); year.fold(); S.play('unfold', { rate: .9 }); shot(CAM.map(), 0, .85); await wait(.5); mp.leaf2.t = 0; S.play('turn', { rate: .8 }); S.loop('day', .18); await wait(.75); rise(); S.play('unfold'); await wait(1.4); mp.pup.hop(); S.play('chime2'); mp.at = 'map'; ui.hots(true); await wait(.4); mp.been ? caption() : hint(under, 'Paliesk Vilnių. Tavęs laukia istorija!');
 }

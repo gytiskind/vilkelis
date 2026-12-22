@@ -1,5 +1,6 @@
 export const DAYS = [
-  { id: 'kucios', on: [12, 24], mood: 'feast', home: { win: [[-.527, .449, .34, .33], [.527, .449, .34, .33]], door: [-.16, .02], chim: [.54, 1.56] }, art: 'mini-kucios', size: 1.0, spot: [-21, 2.45], sign: 'sign-kucios', foot: 1, ink: '#35549b', hello: ['k02', 'Šiandien Kūčios! O kas jas sugalvojo?'], words: 'Kūčios: pirmoji žvaigždė ir šieno stiebelis', story: true },
+  { id: 'kucios', on: [12, 24], mood: 'feast', home: { win: [[-.527, .449, .34, .33], [.527, .449, .34, .33]], door: [-.16, .02], chim: [.54, 1.56] }, art: 'mini-kucios', size: 1.0, spot: [-21, 2.45], sign: 'sign-kucios', foot: 1, ink: '#35549b', hello: ['k02', 'Šiandien Kūčios! O kas jas sugalvojo?'], words: 'Kūčios: pirmoji žvaigždė ir šieno stiebelis', hint: 'Paliesk namelį. Čia Kūčios!', story: true },
+  { id: 'kaledos', on: [12, 25], mood: 'feast', lights: [[-.52, .95, '#ff6a4a'], [.46, .9, '#ffd34f'], [-.2, 1.65, '#6fd0ff'], [.34, 2.05, '#ff8ac0'], [-.08, 2.65, '#ffd34f']], star: [.0, 3.35], art: 'xmas-tree', size: .62, spot: [17, 2.35], sign: 'sign-kaledos', foot: 0, rs: 3.43, ink: '#a8332a', words: 'Kalėdos: kelionė aplink pasaulį', hint: 'Paliesk eglutę. Čia Kalėdos!', story: true },
 ];
 export const MONTHS = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'], LONG = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const START = LONG.reduce((a, n) => [...a, a.at(-1) + n], [0]), YEAR = 365, STEP = Math.PI * 2 / YEAR;
