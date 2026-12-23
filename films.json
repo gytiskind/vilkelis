@@ -1,6 +1,6 @@
 {
  "version": 2,
- "made": "2026-12-23T03:50:09Z",
+ "made": "2026-12-23T03:52:41Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
  "stage": "eauElHUAmlo",
  "films": [
@@ -53,6 +53,7 @@
      "yt": "IWJ75F7b2W4",
      "title": "Dvi karūnos",
      "posted": "2026-12-03",
+     "thumb": "films/IWJ75F7b2W4.jpg",
      "youtube": "https://www.youtube.com/shorts/IWJ75F7b2W4"
     },
     {
@@ -120,12 +121,14 @@
      "yt": "DrpFdKIPkcw",
      "title": "Gedimino sapnas",
      "posted": "2026-12-01",
+     "thumb": "films/DrpFdKIPkcw.jpg",
      "youtube": "https://www.youtube.com/shorts/DrpFdKIPkcw"
     },
     {
      "yt": "xB4oxPnvUlw",
      "title": "Kas yra kunigaikštis?",
      "posted": "2026-12-02",
+     "thumb": "films/xB4oxPnvUlw.jpg",
      "youtube": "https://www.youtube.com/shorts/xB4oxPnvUlw"
     },
     {
