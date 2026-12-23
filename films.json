@@ -1,6 +1,6 @@
 {
  "version": 2,
- "made": "2026-12-23T03:52:41Z",
+ "made": "2026-12-23T09:26:56Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
  "stage": "eauElHUAmlo",
  "films": [
@@ -150,7 +150,15 @@
    "year": "1410",
    "new_until": "2026-12-28",
    "youtube": "https://www.youtube.com/watch?v=eauElHUAmlo",
-   "shorts": []
+   "shorts": [
+    {
+     "yt": "8V6pte1eaH8",
+     "title": "O kur tilto kojos?",
+     "posted": "2026-12-23",
+     "thumb": "films/8V6pte1eaH8.jpg",
+     "youtube": "https://www.youtube.com/shorts/8V6pte1eaH8"
+    }
+   ]
   },
   {
    "yt": "z0VIiXdDoMA",
