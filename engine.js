@@ -74,23 +74,23 @@ export const joint = (n, sx, sy) => { const d = PIECES[n]; return [(sx - d.off[0
 
 export class Spring {
   constructor(v = 0, k = 70, c = 7) { this.x = this.t = v; this.v = 0; this.k = k; this.c = calm ? 2 * Math.sqrt(k) : c; }
-  step(dt) { const n = Math.ceil(dt / .009), h = dt / n; for (let i = 0; i < n; i++) { this.v += ((this.t - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; }
-  follow(dt) { const x0 = this.x; this.x += (this.t - this.x) * (1 - Math.exp(-dt / .012)); const v = dt ? (this.x - x0) / dt : 0; this.v += (v - this.v) * (1 - Math.exp(-dt / .05)); return this.x; }
+  step(dt) { const n = Math.ceil(dt / .009), h = dt / n, c = calm ? Math.max(this.c, 2 * Math.sqrt(this.k)) : this.c; /* less motion: no overshoot, whatever damping the scene asks for */ for (let i = 0; i < n; i++) { this.v += ((this.t - this.x) * this.k - this.v * c) * h; this.x += this.v * h; } if (this.v > .04 || this.v < -.04) G.stir = 1; /* something moves: its shadow goes with it (main.js frame) */ return this.x; }
+  follow(dt) { const x0 = this.x; this.x += (this.t - this.x) * (1 - Math.exp(-dt / .012)); const v = dt ? (this.x - x0) / dt : 0; this.v += (v - this.v) * (1 - Math.exp(-dt / .05)); if (v) G.stir = 1; return this.x; }
   set(v) { this.x = this.t = v; this.v = 0; }
 }
 export class Flap {
   constructor(name, x, z, o = {}) {
     this.name = name; this.o = o; this.g = new THREE.Group(); this.g.position.set(x, o.y || 0, z); this.s = o.s || 1; this.g.scale.setScalar(this.s); this.dir = o.dir || -1; this.lean = o.lean || 0;
-    this.m = o.mesh || piece(name, o); if (o.flip) this.m.scale.x = -1; this.g.add(this.m); const w = PIECES[name]?.w || 1;
+    this.m = o.mesh || piece(name, o); if (o.flip) this.m.scale.x = -1; this.h = new THREE.Group(); this.h.add(this.m); this.g.add(this.h); const w = PIECES[name]?.w || 1;
     this.a = new Spring(0, o.k || 62 / Math.sqrt(w * this.s / 2), o.c || 5.2); this.r = new Spring(0, 90, 3.2); this.b = new Spring(0, 120, 5); this.t = -1; this.ph = x * 1.7 + z; this.wind = o.wind ?? .01; this.g.visible = false; this.w = w * this.s;
   }
   pop(d = 0, v = 1) { this.t = d; this.goal = v; return this; }
   push(f) { if (this.a.x < .6) return; const k = calm ? .3 : 1; this.r.v += f * k; this.b.v += Math.abs(f) * 1.6 * k; }
   step(dt, T) {
     if (this.t >= 0 && (this.t -= dt) < 0) { this.a.t = this.goal; this.onpop?.(); if (this.goal && !this.a.x) this.a.v = 1.2; }
-    let a = this.a.step(dt); if (this.goal === 0 && a < 0) { this.a.set(0); a = 0; } const up = Math.min(1, a); this.g.visible = a > .015 || !!this.o.keep; if (!this.g.visible) return;
-    this.r.step(dt); this.b.step(dt);
-    this.g.rotation.x = this.dir * (1 - a) * Math.PI / 2 - this.lean * up; this.g.rotation.z = this.r.x + (calm ? 0 : Math.sin(T * 1.1 + this.ph) * this.wind * up);
+    if (this.goal === 0 && this.a.x < .36 && this.a.v < -4.5) this.a.v = -4.5; /* a small sheet folds so fast that its last third was gone between two frames */ let a = this.a.step(dt); if (this.goal === 0 && a < 0) { this.a.set(0); a = 0; } const up = Math.min(1, a); this.g.visible = a > .015 || !!this.o.keep; if (!this.g.visible) return;
+    if (!this.o.keep) { const e = this.e = (this.e ?? .32) + ((this.goal === 0 ? .7 : .32) - (this.e ?? .32)) * (1 - Math.exp(-dt * 16)); /* folding, it is pulled into its slot early: a big sheet does not sweep through its neighbours */ this.h.scale.y = Math.max(.001, ss(.012, e, a)); this.h.scale.z = Math.max(.12, ss(0, .2, a)); } /* it comes out of its fold line and goes back into it: a sheet never lies there whole from one frame to the next */ this.r.step(dt); this.b.step(dt);
+    this.g.rotation.x = this.dir * (1 - (a > 1 ? 1 + (a - 1) * .55 : a)) * Math.PI / 2 - this.lean * up; /* it swings past its place, but never so far that it lies down on its face */ this.g.rotation.z = this.r.x + (calm ? 0 : Math.sin(T * 1.1 + this.ph) * this.wind * up);
     this.m.u.uBend.value = this.b.x * .5 - this.dir * this.a.v * .035 + (calm ? 0 : Math.sin(T * 1.6 + this.ph) * this.wind * 1.4);
   }
 }
@@ -101,12 +101,15 @@ export class Hang {
   }
   drop(d, v) { this.t = d; this.goal = v; }
   push(f) { this.r.v += f * .35; this.spin.v += f * 3.4; }
-  step(dt, T) { if (this.t >= 0 && (this.t -= dt) < 0) this.p.t = this.goal; this.g.position.y = this.y + 9 + this.p.step(dt); this.g.visible = this.p.x < (this.o.hideAt ?? 99); this.r.step(dt); this.sw.rotation.z = this.r.x * .06 + (calm ? 0 : Math.sin(T * .55 + this.ph) * .012); this.m.rotation.y = this.spin.step(dt) + (calm ? 0 : Math.sin(T * .8 + this.ph) * (this.o.turn ?? .22)); }
+  step(dt, T) { if (this.t >= 0 && (this.t -= dt) < 0) this.p.t = this.goal; this.g.position.y = this.y + 9 + this.p.step(dt); this.g.visible = this.p.x < (this.o.hideAt ?? 99) * (this.goal > 12 ? 2.4 : 1); /* a goal beyond 12 = up and out of a picture that opens wide meanwhile */ this.r.step(dt); this.sw.rotation.z = this.r.x * .06 + (calm ? 0 : Math.sin(T * .55 + this.ph) * .012); this.m.rotation.y = this.spin.step(dt) + (calm ? 0 : Math.sin(T * .8 + this.ph) * (this.o.turn ?? .22)); }
 }
 export const thread = new THREE.BoxGeometry(.012, 1, .012);
 export function dotTex(stops, s = 128) { const c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); for (const [a, b] of stops) g.addColorStop(a, b); x.fillStyle = g; x.fillRect(0, 0, s, s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 export function glowDisc(color, s, tex) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: tex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); return m; }
 export function halo(color, s, tex) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); m.scale.setScalar(s); return m; }
+
+const HOLE = new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(0.);}', blending: THREE.NoBlending, side: THREE.DoubleSide }), shade = back => { const m = new THREE.ShadowMaterial({ color: '#3d6494', opacity: .16 }); if (back) m.onBeforeCompile = s => { s.vertexShader = 'varying float vBack;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBack = position.y;'); s.fragmentShader = 'varying float vBack;\n' + s.fragmentShader.replace('( 1.0 - getShadowMask() )', `( 1.0 - getShadowMask() ) * smoothstep(${(back + .6).toFixed(2)}, ${(back - 2.4).toFixed(2)}, vBack)`); }; return m; };
+export function openSky(w, h, back) { const own = window.vkGround && window.vkGround !== 'sky' && window.vkGround, g = new THREE.Group(), a = new THREE.PlaneGeometry(w, h), b = new THREE.Mesh(a, own ? new THREE.MeshLambertMaterial({ color: own }) : HOLE), s = new THREE.Mesh(a, shade(back)); a.translate(0, h / 2, 0); s.position.z = .02; if (own) b.receiveShadow = true; else s.receiveShadow = true; s.visible = !own; b.name = s.name = 'sky-floor'; g.add(b, s); return g; }
 
 export function flat(w, h, map, o = {}) {
   const g = new THREE.PlaneGeometry(w, h, 1, o.rows || 1); g.translate(0, h / 2, 0); if (o.back) { g.rotateY(Math.PI); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); } const u = g.attributes.uv, p = g.attributes.position, u1 = new Float32Array(u.count * 2);

@@ -21,13 +21,13 @@ const TINT = ['#f2b45a', '#e98a6a', '#f3d35c', '#6fc3b2', '#b99be0'], ONE = new 
 const P0 = () => W.wide ? [-4.3, -2.15, 0, 2.15, 4.3].map((x, k) => [x, Z[k]]) : [[-1.55, -1.7], [1.55, -1.7], [0, -.35], [-1.55, 1.0], [1.55, 1.0]], P1 = () => W.wide ? [-2.6, -1.3, 0, 1.3, 2.6].map((x, k) => [x, Z[k] * .55]) : [[-.8, -1.0], [.8, -1.0], [0, -.3], [-.8, .4], [.8, .4]], landS = () => W.wide ? .62 : .66;
 const v3 = new THREE.Vector3();
 const OPT = {
-  id: 'mindaugas', url: import.meta.url, mine, films: VID, shots: SHOTS, late: ['mi2'], ground: { name: 'mi-ground', around: '#a9cf7c' }, ridges: ['mi-ridge1', 'mi-ridge2'], pup: { x: -2.2, z: 3.4, s: .62 },
+  id: 'mindaugas', url: import.meta.url, mine, films: VID, shots: SHOTS, first: 'pup', late: ['mi2'], ground: { name: 'mi-ground', around: '#a9cf7c' }, ridges: ['mi-ridge1', 'mi-ridge2'], pup: { x: -2.2, z: 3.4, s: .62 },
   build({ st, add, hang }) {
     for (const [i, x, z, s, n] of [[0, -6.6, -1.6, 1.1, 'birch'], [1, 6.4, -1.8, 1.2, 'fir-green'], [2, -9.4, -.4, 1.2, 'lolly'], [3, 9.2, -.2, 1.1, 'birch'], [4, -5.6, 1.6, .8, 'bush'], [5, 5.8, 1.4, .8, 'bush']]) add('tree' + i, n, x, z, { s, tree: i < 4, early: true });
     for (const [i, x, z, s, n] of [[0, -2.5, 4.4, 1.0, 'bush'], [1, -1.4, 4.9, .85, 'daisy'], [2, 1.6, 4.8, .9, 'tulip'], [3, 2.6, 4.2, 1.0, 'bush'], [4, .2, 5.2, .75, 'daisy'], [5, -1.9, 6.6, 1.3, 'grass'], [6, 1.0, 6.9, 1.1, 'bush'], [7, 2.4, 6.4, 1.2, 'grass'], [8, -.4, 7.1, 1.1, 'grass']]) add('fg' + i, n, x, z, { s, early: true, tree: true }); /* the near row: paper grass at the page's edge */
     hang('cloud', 'cloud1', -3.2, 7.4, -1.8, { early: true, glow: .1 }); hang('cloud2', 'cloud2', 4.0, 7.9, -2.2, { early: true, glow: .1 });
     st.lands = []; for (let k = 0; k < N; k++) {
-      const g = new THREE.Group(); st.g.add(g); const m = piece('mi-land', { rows: 1, at: [1.5, 1.1], cast: false }); m.rotation.x = -Math.PI / 2; m.position.y = .012 + k * .004; m.material.color.copy(TC[k]); g.add(m);
+      const g = new THREE.Group(); st.lay.add(g); const m = piece('mi-land', { rows: 1, at: [1.5, 1.1], cast: false }); m.rotation.x = -Math.PI / 2; m.position.y = .012 + k * .004; m.material.color.copy(TC[k]); g.add(m);
       const L = { g, m, s: new Spring(0, 60, 6), k }; L.hill = add('hill' + k, HILL[k], 0, -.35, { s: .62, k: 50 }, g); L.castle = add('castle' + k, 'mi-castle', 0, -.45, { s: .62, y: (k % 2 ? 1.25 : 1.45) * .62 - .12, k: 70 }, g);
       L.duke = add('duke' + k, DUKE[k], k < 2 ? .62 : -.62, .35, { s: .52, flip: k > 2, glow: .3 }, g); if (k === 3 || k === 4) L.duke.m.material.color.set(k === 3 ? '#cfe0ff' : '#ffe0c8'); st.lands.push(L);
     }
@@ -43,10 +43,10 @@ function late2({ add, hang, st }) {
     add('king', 'mi-king', 0, -.55, { glow: .3 }); add('queen', 'mi-queen', 2.5, -.9, { flip: true, glow: .3 });
     st.banners = [-4.3, -2.6, 2.6, 4.3].map((x, i) => hang('banner' + i, 'mi-banner', x, 4.6 - (i % 3 ? .25 : 0), -1.8, { glow: .15, s: .95, turn: .04, cast: false }));
     add('bkShop', 'mi-bk-shop', 0, -2.0, { k: 38, glow: .2 }); add('bkHall', 'mi-bk-hall', 0, -2.0, { k: 38, glow: .2 }); add('bkCrown', 'mi-bk-crown', 0, -2.0, { k: 38, glow: .2 }); add('bkCity', 'mi-bk-city', 0, -2.9, { k: 34, glow: .1 });
-    { const m = piece('mi-floor', { rows: 1, at: [6, 4.2], cast: false }); m.rotation.x = -Math.PI / 2; m.position.set(0, .006, -2.0); m.scale.y = 2.4; m.visible = false; st.g.add(m); st.floor = m; }
+    { const m = piece('mi-floor', { rows: 1, at: [6, 4.2], cast: false }); m.rotation.x = -Math.PI / 2; m.position.set(0, .006, -2.0); m.scale.y = 2.4; m.visible = false; st.lay.add(m); st.floor = m; }
     add('plinth', 'mi-plinth', 0, -.5, { s: 1.05, k: 45 }); add('statue', 'mi-statue', 0, -.45, { s: 1.25, y: 1.02, k: 40 }); add('bird', 'bird', 0, 0, { s: .75, k: 90 });
     for (const [i, x, z, n] of [[0, -3.6, 1.6, 'daisy'], [1, -2.9, 2.2, 'tulip'], [2, 3.3, 1.8, 'daisy'], [3, 2.6, 2.4, 'tulip'], [4, -4.4, .4, 'daisy'], [5, 4.2, .6, 'tulip']]) add('flower' + i, n, x, z, { s: .75 }).x0 = x;
-    const m = piece('tab', { rows: 1, at: [1.1, .5], cast: false }); m.rotation.x = -Math.PI / 2; m.position.set(-2.4, .02, TZ()); m.visible = false; st.g.add(m); st.tab = m; st.tab0 = () => W.wide ? -2.4 : -1.3; st.tabL = () => W.wide ? 3.4 : 2.4;
+    const m = piece('tab', { rows: 1, at: [1.1, .5], cast: false }); m.rotation.x = -Math.PI / 2; m.position.set(-2.4, .02, TZ()); m.visible = false; st.lay.add(m); st.tab = m; st.tab0 = () => W.wide ? -2.4 : -1.3; st.tabL = () => W.wide ? 3.4 : 2.4;
     st.road = new Spring(0, 30, 8); st.lift = new Spring(0, 40, 7); st.fly = new Spring(0, 14, 4.2); st.wave = 0;
 }
 const O = {
@@ -55,7 +55,7 @@ const O = {
     for (const f of st.crowns) { f.hold = null; f.m.material.color.set('#ffffff'); f.sc.set(1.25); f.tilt.set(0); } for (const s of st.sparks) { s.t = 9; s.m.visible = false; } if (st.tab) { st.tab.visible = false; st.road.set(0); st.lift.set(0); st.fly.set(0); }
     for (const k of ['mind', 'bishop', 'bird']) if (st.by[k]) st.by[k].m.scale.x = 1; S.hush(1);
     if (st.floor) st.floor.visible = false; W.fire.intensity = 0; st.warm = 0;
-    st.place();
+    st.place(); put(st.pup, W.wide ? -2.2 : -1.55, W.wide ? 3.4 : 2.5);
   },
   step(dt, t) {
     const { st } = T; if (!st.lands) return; const j = st.joinS.step(dt), one = st.oneS.step(dt), th = st.thump.step(dt), A = P0(), B = P1(), e = ss(0, 1, j);
@@ -81,7 +81,7 @@ const O = {
     return null;
   },
   key() { const { st } = T, g = st.game; if (g === 'castles') { const L = st.lands.find(L => !L.has); if (L) castle(L); return true; } if (g === 'join') { st.join = 1; st.joinS.t = 1; return true; } if (g === 'rub') { rubBy(.35); return true; } if (g === 'road') { st.pull = Math.min(1, st.pull + .34); st.road.t = st.pull; return true; } if (g === 'crown') { st.down = 1; return true; } if (g === 'wave') { waveOnce(); return true; } },
-  leave() { const { st } = T; st.warm = 0; st.slide = null; for (const L of st.lands) L.s.t = 0; if (st.tab) st.tab.visible = st.floor.visible = false; }, gone() { W.fire.intensity = 0; W.fire.color.set(0xff8a2a); }
+  leave() { const { st } = T; st.warm = 0; st.slide = null; }, gone() { W.fire.intensity = 0; W.fire.color.set(0xff8a2a); }
 }; Object.assign(OPT, O);
 export const { st, SH, fetchAll, step, arrive, unfold, leave, gone, tap, grab, key, sounds, tex } = T; const { later, pop, put, look, hop } = T;
 export async function build(parent, stripes) { await T.build(parent, stripes); late2({ add: T.add, hang: T.hang, st }); st.place(); }
@@ -104,7 +104,7 @@ export async function tell(from = 1) {
   S.loop('m-day', 0, 1.2); S.loop('m-mi', .3); sounds(); const b = st.by, pup = st.pup, L = st.lands;
   const landsUp = () => { L.forEach(l => { l.s.set(1); l.hill.pop(0); l.castle.pop(0); l.duke.pop(0); l.has = 1; }); st.n = N; };
   if (from <= 1) {
-    shot(SH.pup(), 1); put(pup, W.wide ? -2.2 : -1.55, W.wide ? 3.4 : 2.5); pup.g.scale.x = .62; later(.4, () => { pup.ears(6); pup.wag(); }); later(1.1, () => look('hills', .45));
+    look('pup', .9); later(.4, () => { pup.ears(6); pup.wag(); }); later(1.1, () => look('hills', .45));
     L.forEach((l, i) => later(2.0 + i * .22, () => { l.s.t = 1; S.play('pop' + (1 + i % 3), { gain: .5, rate: 1.1 }); })); await say('mi01', 'Seniai seniai Lietuvoje buvo daug mažų kraštų.'); L.forEach((l, i) => { l.hill.pop(i * .16); later(i * .16, () => S.play('pop' + (1 + i % 3), { gain: .55 })); }); await wait(1.2); pup.hop();
     await T.game('castles', { text: 'Paliesk kalvas!', point: c => { const l = L.find(l => !l.has) || L[2], [x, y] = toScreen(l.g, 0, .7, 0); return [x, y + Math.sin(c * 12.57) * 7]; }, done: () => st.n >= N, after: 7, auto: dt => { st.at = (st.at || 0) + dt; if (st.at > .7) { st.at = 0; const l = L.find(l => !l.has); if (l) castle(l); } } });
     await wait(.9); later(.2, () => L.forEach((l, i) => later(i * .14, () => { l.duke.a.v += 2.5; }))); await say('mi02', 'Kunigaikščiai gyveno pilyse ant kalvų.'); await wait(.2);

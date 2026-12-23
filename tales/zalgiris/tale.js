@@ -15,14 +15,14 @@ const SHOTS = {
 };
 const v3 = new THREE.Vector3(), Wd = (a, b) => W.wide ? a : b, RC = [0, -.4], R = () => W.wide ? 2.4 : 1.95;
 const OPT = {
-  id: 'zalgiris', url: import.meta.url, mine, films: VID, shots: SHOTS, late: ['za2'] /* every other sheet comes with the door and is on the graphics card before the story starts */, ground: { name: 'za-ground', around: '#a9cf7c' }, ridges: ['za-ridge1', 'za-ridge2'], pup: { x: -2.3, z: 2.6, s: .62 },
+  id: 'zalgiris', url: import.meta.url, mine, films: VID, shots: SHOTS, first: 'pup', late: ['za2'] /* every other sheet comes with the door and is on the graphics card before the story starts */, ground: { name: 'za-ground', around: '#a9cf7c' }, ridges: ['za-ridge1', 'za-ridge2'], pup: { x: -2.3, z: 2.6, s: .62 },
   build({ st, add, hang }) {
     for (const [i, x, z, s, n] of [[0, -6.6, -1.6, 1.1, 'birch'], [1, 6.4, -1.8, 1.2, 'fir-green'], [2, -9.4, -.4, 1.2, 'lolly'], [3, 9.2, -.2, 1.1, 'birch'], [4, -5.6, 1.6, .8, 'bush'], [5, 5.8, 1.4, .8, 'bush']]) add('tree' + i, n, x, z, { s, tree: i < 4, early: true });
     for (const [i, x, z, s, n] of [[0, -2.5, 4.4, 1.0, 'bush'], [1, -1.4, 4.9, .85, 'daisy'], [2, 1.6, 4.8, .9, 'tulip'], [3, 2.6, 4.2, 1.0, 'bush'], [4, .2, 5.2, .75, 'daisy']]) add('fg' + i, n, x, z, { s, early: true, tree: true });
     hang('cloud', 'cloud1', -3.2, 7.4, -1.8, { early: true, glow: .1 }); hang('cloud2', 'cloud2', 4.0, 7.9, -2.2, { early: true, glow: .1 });
     add('vyt', 'za-vyt', 0, -.3, { glow: .3 }); add('jog', 'za-jog', 0, -.3, { glow: .3 }); st.stars = [0, 1, 2].map(i => add('star' + i, 'star', 0, 0, { s: .3, k: 90, glow: .4 }));
-    const rv = st.river = piece('za-river', { rows: 1, at: [PIECES['za-river'].w / 2, PIECES['za-river'].h / 2], cast: false }); rv.rotation.set(-Math.PI / 2, 0, Math.PI / 2); rv.position.set(.25, .015, -.4); rv.scale.set(.9, .95, 1); rv.visible = false; st.g.add(rv);
-    const bg = st.bridge = new THREE.Group(), bm = piece('za-bridge', { rows: 1, at: [0, 0] }); bg.add(bm); bg.position.set(-.75, .02, .35); bg.visible = false; st.g.add(bg); st.bm = bm;
+    const rv = st.river = piece('za-river', { rows: 1, at: [PIECES['za-river'].w / 2, PIECES['za-river'].h / 2], cast: false }); rv.rotation.set(-Math.PI / 2, 0, Math.PI / 2); rv.position.set(.25, .015, -.4); rv.scale.set(.9, .95, 1); rv.visible = false; st.lay.add(rv);
+    const bg = st.bridge = new THREE.Group(), bm = piece('za-bridge', { rows: 1, at: [0, 0] }); bg.add(bm); bg.position.set(-.75, .02, .35); bg.visible = false; st.lay.add(bg); st.bm = bm;
     add('lt', 'za-lt', 0, 0, { s: .7, glow: .3 }); add('pl', 'za-pl', 0, 0, { s: .7, glow: .3 }); add('vytr', 'za-vytr', 0, 0, { s: .8, glow: .3 });
     const g = new THREE.Group(), m = piece('za-ball', { rows: 1, at: [PIECES['za-ball'].w / 2, PIECES['za-ball'].h / 2] }); g.add(m); g.scale.setScalar(.46 / PIECES['za-ball'].w); g.visible = false; st.g.add(g);
     st.ball = { g, m, x: new Spring(0, 40, 8), y: new Spring(.23, 60, 4), z: new Spring(0, 40, 8), hold: null };
@@ -38,7 +38,7 @@ const O = {
   arrive() {
     const { st } = T; st.meet = 0; st.meetS.set(0); st.span = 0; st.bridgeS.set(0); st.back = 0; st.backS.set(0); st.bounces = 0; st.ring = 0; st.ringA = null; st.kicks = 0; st.prog = 0; st.at = 0; st.spin = 0; st.riding = null;
     st.room = null; for (const k of ['vyt', 'jog', 'lt', 'pl', 'vytr', 'kr', 'kr2', 'flag']) if (st.by[k]) { st.by[k].m.scale.x = 1; st.by[k].r.set(0); st.by[k].g.rotation.y = 0; }
-    st.river.visible = false; st.bridge.visible = false; const B = st.ball; B.hold = null; B.g.visible = false; B.y.set(.23); B.m.rotation.z = 0; if (st.notes) st.notes.forEach(n => { n.t = 9; n.m.visible = false; }); if (st.ringG) st.ringG.rotation.y = 0; W.fire.intensity = 0; st.warm = 0; S.hush(1);
+    st.river.visible = false; st.bridge.visible = false; const B = st.ball; B.hold = null; B.g.visible = false; B.y.set(.23); B.m.rotation.z = 0; if (st.notes) st.notes.forEach(n => { n.t = 9; n.m.visible = false; }); if (st.ringG) st.ringG.rotation.y = 0; W.fire.intensity = 0; st.warm = 0; S.hush(1); put(st.pup, Wd(-2.3, -1.6), Wd(2.6, 2.4));
   },
   step(dt, t) {
     const { st } = T; if (!st.ball) return; const B = st.ball, p = B.g.position, x0 = p.x;
@@ -64,11 +64,11 @@ const O = {
     return null;
   },
   key() { const { st } = T, g = st.game; if (g === 'meet') { st.meet = 1; st.meetS.t = 1; return true; } if (g === 'bridge') { st.span = 1; st.bridgeS.t = 1; return true; } if (g === 'dribble') { bounce(); return true; } if (g === 'back') { st.back = 1; st.backS.t = 1; return true; } if (g === 'ring') { ringBy(.34); return true; } if (g === 'share') { kickBack(); return true; } },
-  leave() { const { st } = T; st.warm = 0; st.spin = 0; st.river.visible = st.bridge.visible = false; st.ball.g.visible = false; if (st.notes) st.notes.forEach(n => { n.t = 9; n.m.visible = false; }); }, gone() { W.fire.intensity = 0; T.st.warm = 0; }
+  leave() { const { st } = T; st.warm = 0; st.spin = 0; { const B = st.ball; B.hold = null; B.x.t = B.x.x - 14; } /* the ball rolls away */ if (st.notes) st.notes.forEach(n => { n.t = 9; n.m.visible = false; }); }, gone() { W.fire.intensity = 0; T.st.warm = 0; }
 }; Object.assign(OPT, O);
 export const { st, SH, fetchAll, step, arrive, unfold, leave, gone, tap, grab, key, sounds, tex } = T; const { later, pop, put, look, hop } = T;
 const BK = { bkHome: ['za-bk-home', -2.7], bkRiver: ['za-bk-river', -2.7], bkField: ['za-bk-field', -2.7] };
-export async function build(parent, stripes) { await T.build(parent, stripes); if (st.rings) return; late2({ add: T.add }); for (const [k, [name, z]] of Object.entries(BK)) T.add(k, name, 0, z, { k: 36, glow: .2 }); }
+export async function build(parent, stripes) { await T.build(parent, stripes); if (st.rings) return; late2({ add: T.add }); for (const [k, [name, z]] of Object.entries(BK)) T.add(k, name, 0, z, { k: 18, c: 5.6, glow: .2 }); }
 function room(k) { st.room = k; for (const n in BK) st.by[n].pop(n === k ? .15 : 0, n === k ? 1 : 0); if (k) S.play('unfold', { rate: 1.1, gain: .6 }); }
 st.bX = () => W.wide ? -.75 : -.7; st.bLen = () => 2.1;
 
@@ -85,7 +85,7 @@ export async function tell(from = 1) {
   const vx = () => Wd(-2.4, -1.45), jx = () => Wd(2.4, 1.45), near = () => Wd(.62, .5), meetAt = () => { const e = ss(0, 1, st.meetS.x); b.vyt.g.position.x = mix(vx(), -near(), e); b.jog.g.position.x = mix(jx(), near(), e); };
   const cousinsUp = () => { put(b.vyt, vx(), -.3); put(b.jog, jx(), -.3); b.vyt.g.scale.setScalar(1); b.jog.g.scale.setScalar(1); b.vyt.pop(); b.jog.pop(); };
   if (from <= 1) {
-    shot(SH.pup(), 1); room('bkHome'); put(pup, Wd(-2.3, -1.6), Wd(2.6, 2.4)); pup.g.scale.x = .62; B.g.visible = true; B.hold = held; const h0 = held(); B.x.set(h0[0]); B.z.set(h0[2]);
+    look('pup', .9); room('bkHome'); B.g.visible = true; { const h = held(); B.x.set(h[0] - 4.5); B.z.set(h[2]); B.hold = held; } /* his ball rolls in after him */
     later(.2, () => { pup.ears(-6); B.y.v = 2.5; S.play('thud', { gain: .3, rate: 1.5 }); }); await wait(.9); await say('za01', 'Hmpf! Susipykau su draugu dėl kamuolio. Ar mes dar žaisim kartu?', 'pup'); await wait(.4);
     look('cousins', .8); later(.9, () => { cousinsUp(); S.play('pop1'); later(.25, () => S.play('pop3')); }); await say('za02', 'Prisimeni pusbrolius Vytautą ir Jogailą? Jie kartu laimėjo didelį mūšį.'); await wait(.2);
     later(1.85, () => { side(b.vyt, -1); b.vyt.push(-.8); S.play('knock', { gain: .4 }); later(.35, () => { side(b.jog, 1); b.jog.push(.8); S.play('knock', { gain: .4, rate: 1.2 }); }); }); await say('za03', 'Štai jie abu. Jie susipyko, bet paskui susitaikė.'); await wait(.3);
