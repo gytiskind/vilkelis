@@ -11,12 +11,13 @@
   --vk-sky-edge: #b9def2;     /* the paper behind it, one shade of the sky */
   --vk-chosen: #ffd65c;       /* the chosen item's label */
   --vk-sky-1: #cbe6f5; --vk-sky-2: #e3f1fa; --vk-sky-3: #f3f9fc;
-  --vk-red: #c9392f;          /* theatre velvet, play button */
-  --vk-link: #8a3a2e;         /* "YouTube" on the website: 7.3:1 on cream */
+  --vk-velvet: #2b4a86;       /* theatre velvet, play button: the sash blue (no red cloth) */
+  --vk-link: #22396b;         /* "YouTube" on the website: 11:1 on cream */
   --vk-gold-1: #e8b23c; --vk-gold-2: #c98f1f;
   --vk-strip: 98px;           /* the phone strip's paper, above the safe area */
   --vk-icon: 54px;            /* menu icon, phone strip */
-  --vk-font: "Figtree", -apple-system, system-ui, sans-serif;
+  --vk-font: "Andika", -apple-system, system-ui, sans-serif;   /* small words: Andika, made for children learning to read */
+  --vk-title: "Fraunces", Georgia, serif;                      /* titles: Fraunces. The @font-face for both is in the page that loads this kit (index.html: font/...woff2) */
   --vk-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .26  0 0 0 0 .18  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   --vk-noise-soft: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .26  0 0 0 0 .18  0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* a torn paper edge, 180 px wide, repeated; black = paper. -top: the edge on top; -bottom: the edge below */
@@ -64,7 +65,7 @@
 .vk-menu--top .vk-menu__back  { left: 0; right: 0; top: 0; height: 100px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .12)); }
 .vk-menu--top .vk-menu__front { left: 0; right: 0; top: 0; height: 92px; }
 .vk-menu--top .vk-menu__items { position: absolute; left: 50%; transform: translateX(-50%); top: 20px; gap: 26px; justify-content: center; --vk-icon: 42px; }
-.vk-menu--top .vk-brand { position: absolute; left: 36px; top: 30px; font-weight: 800; font-size: 22px; color: var(--vk-ink); }
+.vk-menu--top .vk-brand { font-family: var(--vk-title); position: absolute; left: 36px; top: 30px; font-weight: 800; font-size: 22px; color: var(--vk-ink); }
 @media (max-width: 860px) { .vk-menu--top .vk-brand { display: none; } }
 
 /* wide home with the book: two cards on the book's lower page corners, where the old tabs stood (2 items each) */
@@ -105,28 +106,28 @@
 .vk-item:focus-visible { outline: 3px solid #2f63a6; outline-offset: 2px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .vk-ic-filmukai .l, .vk-ic-filmukai .r { transition: none; } }
 
-/* ---------- Filmukai, look A: a red felt theatre with the newest film, then posters in the order of history ---------- */
+/* ---------- Filmukai, look A: a blue felt theatre with the newest film, then posters in the order of history ---------- */
 .vk-films { font-family: var(--vk-font); color: var(--vk-ink); max-width: 1180px; margin: 0 auto; padding: 18px 16px calc(var(--vk-strip) + 40px); box-sizing: border-box; }
-.vk-title { display: inline-block; background: var(--vk-cream); padding: 6px 14px 7px; border-radius: 4px; transform: rotate(-1.5deg); box-shadow: 0 3px 8px rgba(60, 40, 20, .2); font-weight: 800; font-size: 22px; margin: 0 0 22px 2px; }
+.vk-title { font-family: var(--vk-title); display: inline-block; background: var(--vk-cream); padding: 6px 14px 7px; border-radius: 4px; transform: rotate(-1.5deg); box-shadow: 0 3px 8px rgba(60, 40, 20, .2); font-weight: 800; font-size: 22px; margin: 0 0 22px 2px; }
 .vk-films__grid { display: grid; gap: 0 40px; }
 @media (min-width: 900px) {
   .vk-films { padding-bottom: 60px; }
   .vk-films__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
   .vk-films__stage { position: sticky; top: 112px; }
 }
-.vk-heading { font-weight: 800; font-size: 17px; margin: 22px 4px 10px; display: flex; align-items: center; gap: 8px; }
+.vk-heading { font-family: var(--vk-title); font-weight: 800; font-size: 17px; margin: 22px 4px 10px; display: flex; align-items: center; gap: 8px; }
 .vk-heading::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--vk-gold-1); }
 
 .vk-stage { position: relative; padding-bottom: 54px; }
-.vk-stage__box { position: relative; aspect-ratio: 1 / .66; border-radius: 10px 10px 4px 4px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #7b2a25, #3c1311); box-shadow: 0 10px 18px rgba(40, 30, 60, .3); }
+.vk-stage__box { position: relative; aspect-ratio: 1 / .66; border-radius: 10px 10px 4px 4px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #2b3f6e, #111a33); box-shadow: 0 10px 18px rgba(40, 30, 60, .3); }
 .vk-stage__screen { position: absolute; left: 8.4%; right: 8.4%; top: 34px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #222; display: block; }
 .vk-stage__screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vk-stage__floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(29.1% - 42px); background: linear-gradient(#fff3da, #f1dfbb); }
 .vk-velvet { position: absolute; top: 0; bottom: 0; width: 8%; overflow: hidden; z-index: 2;
-  background: repeating-linear-gradient(90deg, #a92b25 0 5px, #c9392f 5px 15px, #dc4a3c 15px 19px, #b9322a 19px 24px); transition: width .9s cubic-bezier(.5, 0, .2, 1); }
+  background: repeating-linear-gradient(90deg, #1f3a6e 0 5px, var(--vk-velvet) 5px 15px, #3b5d9c 15px 19px, #25417a 19px 24px); transition: width .9s cubic-bezier(.5, 0, .2, 1); }
 .vk-velvet::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .3; background-image: var(--vk-noise); background-size: 260px; }
-.vk-velvet--l { left: 0; border-bottom-right-radius: 90% 55%; box-shadow: 4px 0 8px rgba(60, 10, 10, .35); }
-.vk-velvet--r { right: 0; border-bottom-left-radius: 90% 55%; box-shadow: -4px 0 8px rgba(60, 10, 10, .35); }
+.vk-velvet--l { left: 0; border-bottom-right-radius: 90% 55%; box-shadow: 4px 0 8px rgba(15, 25, 60, .35); }
+.vk-velvet--r { right: 0; border-bottom-left-radius: 90% 55%; box-shadow: -4px 0 8px rgba(15, 25, 60, .35); }
 .vk-stage--closed .vk-velvet { width: 50.5%; border-radius: 0; }
 .vk-pelmet { position: absolute; left: 0; right: 0; top: 0; height: 32px; z-index: 3; pointer-events: none;
   background: radial-gradient(circle at 10px 22px, var(--vk-gold-1) 9.5px, transparent 10px) 0 0 / 20px 32px repeat-x, linear-gradient(var(--vk-gold-1), var(--vk-gold-2)) 0 0 / 100% 22px no-repeat;
@@ -137,7 +138,7 @@
 .vk-round svg { width: 52%; height: 52%; }
 .vk-stage__label { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%) rotate(-1deg); background: var(--vk-cream); padding: 7px 16px 8px; border-radius: 4px;
   box-shadow: 0 3px 8px rgba(60, 40, 20, .22); text-align: center; max-width: 92%; box-sizing: border-box; z-index: 4; }
-.vk-stage__label b { display: block; font-weight: 800; font-size: 19px; }
+.vk-stage__label b { font-family: var(--vk-title); display: block; font-weight: 800; font-size: 19px; }
 .vk-yt { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; font-weight: 800; color: var(--vk-link); text-decoration: none; }
 .vk-yt svg { width: 14px; height: 14px; }
 .vk-new { position: absolute; right: -34px; top: 16px; width: 140px; transform: rotate(38deg); background: var(--vk-chosen); color: var(--vk-ink); text-align: center; font-weight: 800;
@@ -149,7 +150,7 @@
 .vk-poster__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vk-poster__year { position: absolute; left: 8px; top: 8px; z-index: 1; background: var(--vk-chosen); font-weight: 800; font-size: 14px; padding: 3px 9px; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .2); }
 .vk-poster__go { position: absolute; right: 8px; bottom: 8px; background: #fffaf0; border-radius: 99px; padding: 6px 11px; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
-.vk-poster__title { position: relative; margin-top: 10px; font-weight: 800; font-size: 19px; }
+.vk-poster__title { font-family: var(--vk-title); position: relative; margin-top: 10px; font-weight: 800; font-size: 19px; }
 .vk-tickets { position: relative; margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 118px)); gap: 10px; }
 .vk-ticket { display: block; text-decoration: none; color: var(--vk-ink); }
 .vk-ticket__pic { display: block; aspect-ratio: 4 / 5; border-radius: 6px; background: var(--vk-cream); padding: 5px; box-sizing: border-box; box-shadow: 0 3px 6px rgba(60, 40, 20, .2);
@@ -163,5 +164,5 @@
 .vk-pup { position: absolute; left: 50%; bottom: -2%; width: min(150px, 38%); aspect-ratio: 364 / 452; transform: translateX(-50%); z-index: 4; }
 .vk-pup img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vk-empty { text-align: center; background: var(--vk-cream); border-radius: 6px; padding: 16px 18px; box-shadow: 0 4px 10px rgba(40, 60, 90, .2); margin: 0 8px; }
-.vk-empty b { display: block; font-size: 21px; font-weight: 800; }
+.vk-empty b { font-family: var(--vk-title); display: block; font-size: 21px; font-weight: 800; }
 .vk-empty span { display: block; margin-top: 6px; font-size: 15.5px; line-height: 1.35; color: #4a3a30; font-weight: 600; }

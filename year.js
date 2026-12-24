@@ -17,7 +17,7 @@ export async function build(rest) {
   await art(); const g = yr.g = new THREE.Group(); g.visible = false; rest.add(g);
   const hub = yr.hub = new THREE.Group(); hub.position.set(HX, PY, HZ); g.add(hub); const rot = yr.rot = new THREE.Group(); hub.add(rot);
   const d = yr.disc = piece('year-disc', { rows: 1, th: .1, at: [4.46, 4.46], noBack: true, grain: .4 }); d.rotation.x = -Math.PI / 2; d.position.y = .03; rot.add(d); buildRing(rot);
-  const cyl = (r, h, y, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), new THREE.MeshLambertMaterial({ color: c })); m.position.y = y + h / 2; m.y0 = m.position.y - .12; m.castShadow = m.receiveShadow = true; hub.add(m); return m; }; yr.drum = [cyl(1.0, .14, .12, '#fdf7e8'), cyl(.9, .5, .2, '#c4472f'), cyl(.82, .1, .68, '#ffd257')];
+  const cyl = (r, h, y, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), new THREE.MeshLambertMaterial({ color: c })); m.position.y = y + h / 2; m.y0 = m.position.y - .12; m.castShadow = m.receiveShadow = true; hub.add(m); return m; }; yr.drum = [cyl(1.0, .14, .12, '#fdf7e8'), cyl(.9, .5, .2, '#2b4a86'), cyl(.82, .1, .68, '#ffd257')];
   const add = (day, r, name, s, o = {}) => {
     const h = new THREE.Group(), t = new THREE.Group(); h.rotation.y = day * STEP; t.position.set(0, .13, r); h.add(t); rot.add(h); const f = new Flap(name, 0, 0, { s, k: 92, c: 6.2, dir: r < 2.7 ? 1 : -1, wind: TREE.test(name) ? .016 : .004, rows: 3, lean: W.wide ? .08 : .3, ...o }); t.add(f.g); f.turn = t; f.day = day; f.rr = r; f.tree = TREE.test(name); f.ph = day * .7 + r; f.lim = o.lim || .92; f.up_ = false; yr.flaps.push(f); return f;
   };

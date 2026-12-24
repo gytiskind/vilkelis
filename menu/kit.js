@@ -37,7 +37,7 @@
   };
 
   const SVG = {
-    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#c9392f" stroke="#c9392f" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" style="fill:var(--vk-velvet,#2b4a86);stroke:var(--vk-velvet,#2b4a86)" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     out: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   };
   const isNew = (f, now) => !!f.new_until && now < new Date(f.new_until + 'T23:59:59');
@@ -52,7 +52,7 @@
           <span class="vk-play"><span class="vk-round">${SVG.play}</span></span></a>
         <div class="vk-velvet vk-velvet--l"></div><div class="vk-velvet vk-velvet--r"></div><div class="vk-pelmet"></div><div class="vk-stage__floor"></div>
       </div>
-      <div class="vk-stage__label"><b>${esc(f.title)}</b><a class="vk-yt" href="${esc(f.youtube)}" ${out}>${SVG.out('#8a3a2e')}Žiūrėti YouTube</a></div>
+      <div class="vk-stage__label"><b>${esc(f.title)}</b><a class="vk-yt" href="${esc(f.youtube)}" ${out}>${SVG.out('#22396b')}Žiūrėti YouTube</a></div>
     </div>`;
   }
   function poster(f, now, rel) {
@@ -61,7 +61,7 @@
     return `<article class="vk-poster"><i class="vk-pp"></i>
       <a class="vk-poster__pic" href="${esc(f.youtube)}" ${out} aria-label="${esc(f.title)}: žiūrėti YouTube">
         ${f.thumb ? `<img src="${esc(rel(f.thumb))}" alt="" loading="lazy">` : ''}${isNew(f, now) ? '<span class="vk-new">Nauja</span>' : ''}
-        <span class="vk-poster__go vk-yt">${SVG.out('#8a3a2e')}YouTube</span></a>
+        <span class="vk-poster__go vk-yt">${SVG.out('#22396b')}YouTube</span></a>
       ${f.year ? `<span class="vk-poster__year">${esc(f.year)}</span>` : ''}
       <div class="vk-poster__title">${esc(f.title)}</div>
       ${tickets ? `<div class="vk-tickets">${tickets}</div>` : ''}</article>`;

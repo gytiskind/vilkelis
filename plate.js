@@ -1,5 +1,5 @@
 import { THREE } from './engine.js'; import { MONTHS } from './days.js';
-const CW = 600, NW = 150, CH = 150, W = 1200, H = 1500, PX = 296, INK = '#5a2a1c', PAPER = '#fdf7e8', FONT = '800 108px Figtree,system-ui,sans-serif', size = {}; let quads, last = '';
+const CW = 600, NW = 150, CH = 150, W = 1200, H = 1500, PX = 296, INK = '#5a2a1c', PAPER = '#fdf7e8', FONT = '800 108px Fraunces,Georgia,serif', size = {}; let quads, last = '';
 const cell = s => { const m = MONTHS.indexOf(s); if (m >= 0) return [(m % 2) * CW, (m >> 1) * CH, CW]; const n = +s - 1; return [(n % 8) * NW, 900 + (n >> 3) * CH, NW]; };
 function write(cv) { const c = cv.getContext('2d'); c.fillStyle = PAPER; c.fillRect(0, 0, W, H); c.fillStyle = INK; c.font = FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const s of [...MONTHS, ...Array.from({ length: 31 }, (_, i) => String(i + 1))]) { const [x, y, w] = cell(s); size[s] = Math.min(w - 6, c.measureText(s).width + 8); c.fillText(s, x + w / 2, y + CH / 2 + 4); } }
 export function buildPlate() {
